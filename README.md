@@ -74,3 +74,16 @@ https://api.inaturalist.org/v1/observations?taxon_id={INATURALIST_TAXON_ID}&plac
 ## UI Draft
 <img width="2412" height="1296" alt="Untitled" src="https://github.com/user-attachments/assets/b5a4c2c7-ff2a-48ae-854e-3d696a8bb2df" />
 
+## Features
+- User Login/Logout
+  - hashed PostgreSQL stored on Neon free database?
+- GBIF Database Queries
+  - Store call returns as species objects
+- REACT Leaflet Intractable Map
+  - Filter by country and/or state
+  - Filter by species found in the selected country/state
+  - Markers for each GBIF observation in the area, using the GBIF lat/lon data to place each marker.
+- Selected Species Information
+  - Photo(s) from iNaturalist API photo query
+  - Relevant species info from GBIF
+  - Optional: charity organizations related to the species/family
