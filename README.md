@@ -72,7 +72,8 @@ https://api.inaturalist.org/v1/observations?taxon_id={INATURALIST_TAXON_ID}&plac
 - the number of observations we want to fetch
 
 ## UI Draft
-<img width="2412" height="1296" alt="Untitled" src="https://github.com/user-attachments/assets/b5a4c2c7-ff2a-48ae-854e-3d696a8bb2df" />
+<img width="2412" height="1296" alt="Untitled" src="https://github.com/user-attachments/assets/2a940eeb-e3c7-4014-9717-97c95de8a2e7" />
+
 
 ## Features
 - User Login/Logout
