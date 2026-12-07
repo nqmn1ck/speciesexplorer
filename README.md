@@ -22,14 +22,18 @@ https://api.gbif.org/v1/occurrence/search?country={COUNTRY}&stateProvince={STATE
 ```
 {COUNTRY}:
 - filter by a country
+  
 {STATE_PROVINCE}
 - filter by a state
+  
 {CATEGORY}:
 - EN - endangered species
 - CR - critically endangered species
 - VU - vulnerable species
+  
 {LIMIT}:
 - number of records we want to retrieve
+  
 {OFFSET}:
 - sets the offset of where to start retrieving records, used when doing multiple calls to retrieve information
 Note: duplicate records can be returned, filter by taxon or scientific name.
