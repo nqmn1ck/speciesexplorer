@@ -70,3 +70,7 @@ https://api.inaturalist.org/v1/observations?taxon_id={INATURALIST_TAXON_ID}&plac
 - returns a bunch of observational information and photos, more research needed
 {PAGE_SIZE}:
 - the number of observations we want to fetch
+
+## UI Draft
+<img width="2412" height="1296" alt="Untitled" src="https://github.com/user-attachments/assets/b5a4c2c7-ff2a-48ae-854e-3d696a8bb2df" />
+
