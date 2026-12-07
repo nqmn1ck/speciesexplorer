@@ -79,7 +79,7 @@ https://api.inaturalist.org/v1/observations?taxon_id={INATURALIST_TAXON_ID}&plac
   - hashed PostgreSQL stored on Neon free database?
 - GBIF Database Queries
   - Store call returns as species objects
-- REACT Leaflet Intractable Map
+- REACT Leaflet Interactable Map
   - Filter by country and/or state
   - Filter by species found in the selected country/state
   - Markers for each GBIF observation in the area, using the GBIF lat/lon data to place each marker.
