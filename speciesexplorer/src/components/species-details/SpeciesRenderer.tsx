@@ -31,7 +31,7 @@ interface SpeciesPhoto {
 interface SpeciesStatus {
     authority: string;
     geoprivacy: string;
-    status_name: string;
+    status_name: string | null;
 }
 
 interface SpeciesProfileProps {
@@ -116,6 +116,8 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
     }, [species?.parent_id]);
 
+    console.log(species);
+
     return (
         <div>
             {loading && <p>Loading...</p>}
@@ -129,7 +131,7 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
                     <img src={species.default_photo?.medium_url}></img>
                     <p>Animal Type: {species.iconic_taxon_name}</p>
                     <p>Rank: {species.rank}</p>
-                    <p>Conservation Status: {species.conservation_status?.status_name}</p>
+                    <p>Conservation Status: {species.conservation_status?.status_name ?? "unknown"}</p>
                     <p>Observations: {species.observations_count}</p>
                     <p>For More Info: <a href={species.wikipedia_url} target="_blank" rel="noopener noreferrer">{species.wikipedia_url}</a></p>
                 </div>
