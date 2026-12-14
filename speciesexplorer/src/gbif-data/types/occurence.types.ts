@@ -1,13 +1,24 @@
-export interface GBIFOccurrence {}
-export interface GBIFOccurrenceResponse {
+export interface GBIFOccurrence {
     key: number;
-    taxonKey: number;
     scientificName: string;
     species: string;
     decimalLatitude: number;
     decimalLongitude: number;
-    coordinateUncertaintyInMeters: number;
-    country: string;
-    countryCode: string
+    coordinateUncertaintyInMeters?: number;
+    country?: string;
+    countryCode?: string;
 }
-export interface GBIFOccurrenceSearchParams {}
+export interface GBIFOccurrenceResponse {
+    offset: number;
+    limit: number;
+    endOfRecords: boolean;
+    count: number;
+    results: GBIFOccurrence[];
+}
+export interface GBIFOccurrenceSearchParams {
+    country?: string;
+    stateProvince?: string;
+    taxonKey?: number;
+    scientificName?: string;
+    limit?: number;
+}
