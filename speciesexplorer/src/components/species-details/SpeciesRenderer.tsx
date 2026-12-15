@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 interface Species {
     id: number;
-    name: string;
-    preferred_common_name?: string;
+    name: string | null;
+    preferred_common_name?: string | null;
     rank: string;
     iconic_taxon_name: string;
     observations_count: number;
@@ -88,16 +88,16 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
             {error && <p>{error}</p>}
 
             {species && (
-                <div>
-                    <img src={species.default_photo?.medium_url} className="flex justify-start pl-4 pr-4 pt-4"></img>
-                    <h1 className="flex justify-start pl-4 pt-2">{species.preferred_common_name}</h1>
-                    <h2 className="flex justify-start text-gray-500 pl-4">{species.name}</h2>
-                    <h3 className="flex justify-start pb-2 pl-4">About</h3>
-                    <hr className="w-9/10 pl-2"/>
-                    <p className="flex justify-start pt-2 pl-4"><strong>Animal Type: </strong> {species.iconic_taxon_name}</p>
-                    <p className="flex justify-start pl-4"><strong>Conservation Status: </strong> {species.conservation_status?.status_name ?? "unknown"}</p>
-                    <p className="flex justify-start pl-4"><strong>Observations: </strong> {species.observations_count}</p>
-                    <p className="flex justify-start pl-4"><a href={species.wikipedia_url} target="_blank" rel="noopener noreferrer">Click Here For More Info!</a></p>
+                <div className="w-full p-4">
+                    <img src={species.default_photo?.medium_url} className="rounded-lg w-full object-cover"></img>
+                    <h1 className="flex justify-start pt-2">{species.preferred_common_name ?? "Common name unavailable"}</h1>
+                    <h2 className="flex justify-start text-gray-500">{species.name ?? "Scientific name unavailable"}</h2>
+                    <h3 className="flex justify-start pb-1">About</h3>
+                    <hr className="w-9/10"/>
+                    <p className="flex justify-start pt-2"><strong className="mr-1">Animal Type: </strong> {species.iconic_taxon_name}</p>
+                    <p className="flex justify-start"><strong className="mr-1">Conservation Status: </strong> {species.conservation_status?.status_name ?? "unknown"}</p>
+                    <p className="flex justify-start"><strong className="mr-1">Observations: </strong> {species.observations_count}</p>
+                    <p className="flex justify-start"><a href={species.wikipedia_url} target="_blank" rel="noopener noreferrer">Click Here For More Info!</a></p>
                 </div>
             )}
         </div>
