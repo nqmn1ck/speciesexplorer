@@ -19,7 +19,7 @@ export function SidePanel({ open, onClose, title, children }: Props) {
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   useEffect(() => {
-    if (!open || isMobile) return; // Drawer handles Esc itself on mobile
+    if (!open || isMobile) return; 
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

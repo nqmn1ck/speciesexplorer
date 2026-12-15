@@ -8,14 +8,12 @@ type NavItem = { to: string; label: string };
 type Props = {
   appName: string;
   navItems: NavItem[];
-  userName?: string;
-  onLogout: () => void;
   /** Extra content on the right, before the user name. */
   actions?: ReactNode;
 };
 
-/** Desktop: name, links, user, Logout. Mobile: name plus a hamburger menu holding links and Logout. */
-export function TopBar({ appName, navItems, userName, onLogout, actions }: Props) {
+/** Desktop: name and links. Mobile: name plus a hamburger menu holding links. */
+export function TopBar({ appName, navItems, actions }: Props) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
@@ -36,7 +34,6 @@ export function TopBar({ appName, navItems, userName, onLogout, actions }: Props
               {navItems.map((n) => (
                 <MenuItem key={n.to} component={NavLink} to={n.to} onClick={close}>{n.label}</MenuItem>
               ))}
-              <MenuItem onClick={() => { close(); onLogout(); }}>Logout</MenuItem>
             </Menu>
           </>
         ) : (
@@ -51,8 +48,6 @@ export function TopBar({ appName, navItems, userName, onLogout, actions }: Props
             </Stack>
             <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
               {actions}
-              {userName && <Typography variant="body2">{userName}</Typography>}
-              <Button variant="outlined" color="inherit" onClick={onLogout}>Logout</Button>
             </Stack>
           </>
         )}
