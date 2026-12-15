@@ -11,7 +11,6 @@ interface Species {
     wikipedia_url: string;
     default_photo?: SpeciesPhoto;
     conservation_status: SpeciesStatus;
-    parent_id?: number | null;
 }
 
 interface SpeciesResponse {
@@ -38,21 +37,11 @@ interface SpeciesProfileProps {
     scientificName: string;
 }
 
-interface ParentTaxon {
-    id: number;
-    name: string;
-}
-
-interface ParentResponse {
-    results: ParentTaxon[];
-}
-
 function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
     const [species, setSpecies] = useState<Species | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const [parentTaxon, setParentTaxon] = useState<ParentTaxon | null>(null);
 
     //Species API Call
     useEffect(() => {
@@ -90,32 +79,6 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
     }, [scientificName]);
 
-    //Species's Parent API Call
-    useEffect(() => {
-
-        if (!species?.parent_id) {
-            setParentTaxon(null);
-            return;
-        }
-
-        fetch(`https://api.inaturalist.org/v1/taxa/${species.parent_id}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Failed to fetch parent taxon");
-                }
-
-                return response.json();
-            })
-            .then((data: ParentResponse) => {
-                setParentTaxon(data.results[0] ?? null);
-            })
-            .catch(error => {
-                console.error(error);
-                setParentTaxon(null);
-            });
-
-    }, [species?.parent_id]);
-
     console.log(species);
 
     return (
@@ -126,19 +89,17 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
             {species && (
                 <div>
-                    <h1>{species.preferred_common_name}</h1>
-                    <h2>{species.name}</h2>
-                    <img src={species.default_photo?.medium_url}></img>
-                    <p>Animal Type: {species.iconic_taxon_name}</p>
-                    <p>Rank: {species.rank}</p>
-                    <p>Conservation Status: {species.conservation_status?.status_name ?? "unknown"}</p>
-                    <p>Observations: {species.observations_count}</p>
-                    <p>For More Info: <a href={species.wikipedia_url} target="_blank" rel="noopener noreferrer">{species.wikipedia_url}</a></p>
+                    <img src={species.default_photo?.medium_url} className="flex justify-start pl-4 pr-4 pt-4"></img>
+                    <h1 className="flex justify-start pl-4 pt-2">{species.preferred_common_name}</h1>
+                    <h2 className="flex justify-start text-gray-500 pl-4">{species.name}</h2>
+                    <h3 className="flex justify-start pb-2 pl-4">About</h3>
+                    <hr className="w-9/10 pl-2"/>
+                    <p className="flex justify-start pt-2 pl-4"><strong>Animal Type: </strong> {species.iconic_taxon_name}</p>
+                    <p className="flex justify-start pl-4"><strong>Conservation Status: </strong> {species.conservation_status?.status_name ?? "unknown"}</p>
+                    <p className="flex justify-start pl-4"><strong>Observations: </strong> {species.observations_count}</p>
+                    <p className="flex justify-start pl-4"><a href={species.wikipedia_url} target="_blank" rel="noopener noreferrer">Click Here For More Info!</a></p>
                 </div>
             )}
-
-            {parentTaxon && (<p>Parent Taxon: {parentTaxon.name}</p>
-)}
         </div>
     );
 }
