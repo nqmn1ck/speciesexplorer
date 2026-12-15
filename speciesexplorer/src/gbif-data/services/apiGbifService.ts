@@ -51,7 +51,7 @@ export async function getUniqueOccurrences(
                     hasCoordinate: true,
                     country,
                     gadmGid,
-                    speiesKey: s.name,
+                    speciesKey: s.name,
                     limit: 1,
                 }
             })
