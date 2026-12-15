@@ -7,6 +7,8 @@ function App() {
   const [occurrences, setOccurrences] = useState<SpeciesOccurrence[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState("All countries");
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +62,19 @@ function App() {
       cancelled = true;
     };
   }, []);
+  const countries = Array.from(
+    new Set(occurrences.map((occurrence) => occurrence.country)),
+  ).sort();
+  const filteredOccurrences = occurrences.filter((occurrence) => {
+    const matchesSearch =
+      occurrence.scientificName.toLowerCase().includes(search.toLowerCase()) ||
+      occurrence.commonName.toLowerCase().includes(search.toLowerCase());
+
+    const matchesCountry =
+      selectedCountry === "All countries" ||
+      occurrence.country === selectedCountry;
+    return matchesSearch && matchesCountry;
+  });
   return (
     <div>
       <h1>Endangered Species Explorer</h1>
@@ -67,11 +82,46 @@ function App() {
       {error && <p>Error loading observations: {error}</p>}
       {!loading && !error && (
         <>
-          <p>Showing {occurrences.length} observations from GBIF.</p>
-          {occurrences.length > 0 ? (
-            <InteractiveMap occurrences={occurrences} />
-          ) : (
-            <p>No observations with coordinates were found.</p>
+          <div>
+            <label htmlFor="species-search">Search species: </label>
+            <input
+              id="species-search"
+              type="text"
+              placeholder="Enter a species name..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="country-filter">Filter by country: </label>
+            <select
+              id="country-filter"
+              value={selectedCountry}
+              onChange={(event) => setSelectedCountry(event.target.value)}
+            >
+              <option value="All countries">All countries</option>
+              {countries.map((country) => (
+                <option key={country} value={country}>
+                  {country}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            onClick={() => {
+              setSearch("");
+              setSelectedCountry("All countries");
+            }}
+          >
+            Clear Filters
+          </button>
+          <p>Showing {filteredOccurrences.length} observations from GBIF.</p>
+          <InteractiveMap occurrences={filteredOccurrences} />
+          {filteredOccurrences.length === 0 && (
+            <p>
+              No species observations match your filters. Try changing your
+              search or country.
+            </p>
           )}
         </>
       )}
