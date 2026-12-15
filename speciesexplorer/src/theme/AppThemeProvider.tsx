@@ -2,26 +2,34 @@ import { useMemo, type ReactNode } from "react";
 import { createTheme, CssBaseline, ThemeProvider, useMediaQuery } from "@mui/material";
 
 /** IUCN category colours, used by StatusChip. */
-export const STATUS_COLORS: Record<string, string> = { VU: "#b58a00", EN: "#c25a12", CR: "#a8322a" };
+export const STATUS_COLORS: Record<string, string> = {
+  VU: "var(--color-vu)",
+  EN: "var(--color-en)",
+  CR: "var(--color-cr)",
+};
 
-/** Wrap the app once. Follows the OS light/dark setting. Edit the palette here to restyle everything. */
+/** Wrap your app once. MUI colors and typography follow the tokens defined in index.css. */
 export function AppThemeProvider({ children }: { children: ReactNode }) {
   const prefersDark = useMediaQuery("(prefers-color-scheme: dark)");
   const theme = useMemo(
-    () =>
-      createTheme({
+    () => {
+      const css = getComputedStyle(document.documentElement);
+      const token = (name: string) => css.getPropertyValue(name).trim();
+
+      return createTheme({
         palette: {
           mode: prefersDark ? "dark" : "light",
-          primary: { main: prefersDark ? "#7fb597" : "#2f5d46" },
-          background: prefersDark ? { default: "#151a17", paper: "#1d2420" } : { default: "#f4f5f0", paper: "#ffffff" },
+          primary: { main: token("--accent") },
+          background: { default: token("--bg"), paper: token("--bg") },
+          text: { primary: token("--text") },
+          divider: token("--border"),
         },
-        shape: { borderRadius: 6 },
-        components: {
-          MuiButton: { defaultProps: { disableElevation: true }, styleOverrides: { root: { textTransform: "none" } } },
-          MuiTextField: { defaultProps: { size: "small", fullWidth: true } },
-          MuiFormControl: { defaultProps: { size: "small", fullWidth: true } },
+        shape: { borderRadius: Number.parseFloat(token("--radius")) },
+        typography: {
+          fontFamily: token("--sans"),
         },
-      }),
+      });
+    },
     [prefersDark]
   );
   return (
