@@ -29,11 +29,7 @@ interface InteractiveMapProps {
 function InteractiveMap({ occurrences }: InteractiveMapProps) {
   const selectedMarkerRef = useRef<L.Marker | null>(null);
   return (
-    <MapContainer
-      center={[20, 0]}
-      zoom={2}
-      style={{ height: "600px", width: "100%" }}
-    >
+    <MapContainer center={[20, 0]} zoom={2} className="interactive-map">
       {/*OpenStreetMap background*/}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

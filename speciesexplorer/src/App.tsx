@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import InteractiveMap from "./components/map/InteractiveMap";
 import { getGBIFOccurrenceFetch } from "./gbif-data/services/apiGbifService";
 import type { SpeciesOccurrence } from "./types/species";
+import "./App.css";
 
 function App() {
   const [occurrences, setOccurrences] = useState<SpeciesOccurrence[]>([]);
