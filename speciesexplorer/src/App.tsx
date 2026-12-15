@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import InteractiveMap from "./components/map/InteractiveMap";
 import { getGBIFOccurrenceFetch } from "./gbif-data/services/apiGbifService";
 import type { SpeciesOccurrence } from "./types/species";
@@ -9,6 +9,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [selectedOccurrence, setSelectedOccurrence] =
+    useState<SpeciesOccurrence | null>(null);
   const [selectedCountry, setSelectedCountry] = useState("All countries");
 
   useEffect(() => {
@@ -66,16 +68,23 @@ function App() {
   const countries = Array.from(
     new Set(occurrences.map((occurrence) => occurrence.country)),
   ).sort();
-  const filteredOccurrences = occurrences.filter((occurrence) => {
-    const matchesSearch =
-      occurrence.scientificName.toLowerCase().includes(search.toLowerCase()) ||
-      occurrence.commonName.toLowerCase().includes(search.toLowerCase());
+  const filteredOccurrences = useMemo(
+    () =>
+      occurrences.filter((occurrence) => {
+        const matchesSearch =
+          occurrence.scientificName
+            .toLowerCase()
+            .includes(search.toLowerCase()) ||
+          occurrence.commonName.toLowerCase().includes(search.toLowerCase());
 
-    const matchesCountry =
-      selectedCountry === "All countries" ||
-      occurrence.country === selectedCountry;
-    return matchesSearch && matchesCountry;
-  });
+        const matchesCountry =
+          selectedCountry === "All countries" ||
+          occurrence.country === selectedCountry;
+
+        return matchesSearch && matchesCountry;
+      }),
+    [occurrences, search, selectedCountry],
+  );
   return (
     <div>
       <h1>Endangered Species Explorer</h1>
@@ -117,7 +126,37 @@ function App() {
             Clear Filters
           </button>
           <p>Showing {filteredOccurrences.length} observations from GBIF.</p>
-          <InteractiveMap occurrences={filteredOccurrences} />
+          <InteractiveMap
+            occurrences={filteredOccurrences}
+            onSelectOccurrence={setSelectedOccurrence}
+          />
+          {selectedOccurrence && (
+            <div className="species-info-panel">
+              <h2>{selectedOccurrence.commonName}</h2>
+
+              <p>
+                <strong>Scientific Name:</strong>{" "}
+                <em>{selectedOccurrence.scientificName}</em>
+              </p>
+
+              <p>
+                <strong>Country:</strong> {selectedOccurrence.country}
+              </p>
+
+              <p>
+                <strong>Conservation Status:</strong>{" "}
+                {selectedOccurrence.conservationStatus || "Not available"}
+              </p>
+
+              <p>
+                <strong>Latitude:</strong> {selectedOccurrence.latitude}
+              </p>
+
+              <p>
+                <strong>Longitude:</strong> {selectedOccurrence.longitude}
+              </p>
+            </div>
+          )}
           {filteredOccurrences.length === 0 && (
             <p>
               No species observations match your filters. Try changing your

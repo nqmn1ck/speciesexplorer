@@ -1,7 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { SpeciesOccurrence } from "../../types/species";
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import L from "leaflet";
 
 import MarkerClusterGroup from "react-leaflet-cluster";
@@ -24,9 +24,13 @@ const selectedIcon = L.divIcon({
 
 interface InteractiveMapProps {
   occurrences: SpeciesOccurrence[];
+  onSelectOccurrence: (occurrence: SpeciesOccurrence) => void;
 }
 
-function InteractiveMap({ occurrences }: InteractiveMapProps) {
+function InteractiveMap({
+  occurrences,
+  onSelectOccurrence,
+}: InteractiveMapProps) {
   const selectedMarkerRef = useRef<L.Marker | null>(null);
   return (
     <MapContainer center={[20, 0]} zoom={2} className="interactive-map">
@@ -51,6 +55,7 @@ function InteractiveMap({ occurrences }: InteractiveMapProps) {
                 }
                 clickedMarker.setIcon(selectedIcon);
                 selectedMarkerRef.current = clickedMarker;
+                onSelectOccurrence(species);
               },
             }}
           >
@@ -70,4 +75,4 @@ function InteractiveMap({ occurrences }: InteractiveMapProps) {
     </MapContainer>
   );
 }
-export default InteractiveMap;
+export default memo(InteractiveMap);
