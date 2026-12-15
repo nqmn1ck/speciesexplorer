@@ -1,11 +1,11 @@
 export type ThreatenedCategory = "CR" | "EN" | "VU";
 
 export interface GBIFOccurrence {
-  key: number;
   scientificName: string;
-  species?: string;
+  key: number;
   taxonKey?: number;
   speciesKey?: number;
+  species?: string;
   iucnRedListCategory?: ThreatenedCategory;
   decimalLatitude: number;
   decimalLongitude: number;

@@ -1,12 +1,33 @@
-import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { SpeciesOccurrence } from "../../types/species";
+import { useRef } from "react";
+import L from "leaflet";
+
+import MarkerClusterGroup from "react-leaflet-cluster";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
+import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
+
+const defaultIcon = L.divIcon({
+  className: "",
+  html: '<div style="background-color: red; width: 16px; height: 16px; border-radius: 50%; border: 2px solid white;"></div>',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+});
+
+const selectedIcon = L.divIcon({
+  className: "",
+  html: '<div style="background-color: blue; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white;"></div>',
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
+});
 
 interface InteractiveMapProps {
   occurrences: SpeciesOccurrence[];
 }
 
 function InteractiveMap({ occurrences }: InteractiveMapProps) {
+  const selectedMarkerRef = useRef<L.Marker | null>(null);
   return (
     <MapContainer
       center={[20, 0]}
@@ -20,29 +41,36 @@ function InteractiveMap({ occurrences }: InteractiveMapProps) {
       />
 
       {/*Display species observation markers*/}
-      {occurrences.map((species) => (
-        <CircleMarker
-          key={species.id}
-          center={[species.latitude, species.longitude]}
-          radius={8}
-          pathOptions={{
-            color: "red",
-            fillColor: "red",
-            fillOpacity: 0.8,
-          }}
-        >
-          {/*Information when marker is clicked*/}
-          <Popup>
-            <strong>{species.commonName}</strong>
-            <br />
-            <em>{species.scientificName}</em>
-            <br />
-            Country: {species.country}
-            <br />
-            Status: {species.conservationStatus}
-          </Popup>
-        </CircleMarker>
-      ))}
+      <MarkerClusterGroup chunkedLoading>
+        {occurrences.map((species) => (
+          <Marker
+            key={species.id}
+            position={[species.latitude, species.longitude]}
+            icon={defaultIcon}
+            eventHandlers={{
+              click: (event) => {
+                const clickedMarker = event.target as L.Marker;
+                if (selectedMarkerRef.current) {
+                  selectedMarkerRef.current.setIcon(defaultIcon);
+                }
+                clickedMarker.setIcon(selectedIcon);
+                selectedMarkerRef.current = clickedMarker;
+              },
+            }}
+          >
+            {/*Information when marker is clicked*/}
+            <Popup>
+              <strong>{species.commonName}</strong>
+              <br />
+              <em>{species.scientificName}</em>
+              <br />
+              Country: {species.country}
+              <br />
+              Status: {species.conservationStatus}
+            </Popup>
+          </Marker>
+        ))}
+      </MarkerClusterGroup>
     </MapContainer>
   );
 }
