@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Alert, AlertTitle, Box, Button, CircularProgress, Skeleton as MuiSkeleton, Stack, Typography } from "@mui/material";
+import { Alert, AlertTitle, Box, Button, CircularProgress, Skeleton as MuiSkeleton, Typography } from "@mui/material";
 
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return <CircularProgress size={28} aria-label={label} />;
@@ -28,11 +28,11 @@ type EmptyProps = { title: string; message?: string; action?: ReactNode };
 
 export function EmptyState({ title, message, action }: EmptyProps) {
   return (
-    <Stack spacing={1} sx={{ alignItems: "center", py: 3, px: 2, textAlign: "center" }}>
+    <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1, py: 3, px: 2, textAlign: "center" }}>
       <Typography sx={{ fontWeight: 700 }}>{title}</Typography>
       {message && <Typography variant="body2" color="text.secondary">{message}</Typography>}
       {action}
-    </Stack>
+    </Box>
   );
 }
 

@@ -18,7 +18,7 @@ type Props = {
 export function Select({ label, value, options, onChange, placeholder = "Select…", disabled, error, hint }: Props) {
   const id = useId();
   return (
-    <FormControl margin="dense" disabled={disabled} error={!!error}>
+    <FormControl margin="dense" disabled={disabled} error={!!error} sx={{ display: "flex" }}>
       <InputLabel id={`${id}-label`} shrink>{label}</InputLabel>
       <MuiSelect
         labelId={`${id}-label`}

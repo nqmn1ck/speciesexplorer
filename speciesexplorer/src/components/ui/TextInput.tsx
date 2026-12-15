@@ -15,7 +15,7 @@ type Props = {
   autoComplete?: string;
 };
 
-/** Text field with validation message and optional clear button. Also usable in the login form. */
+/** Text field with validation message and optional clear button. */
 export function TextInput({ label, value, onChange, error, hint, placeholder, type, hideLabel, clearable, autoComplete }: Props) {
   return (
     <TextField
