@@ -62,10 +62,10 @@ function App() {
       cancelled = true;
     };
   }, []);
-  const countries = Array.from(
+    const countries = Array.from(
     new Set(occurrences.map((occurrence) => occurrence.country)),
   ).sort();
-  const filteredOccurrences = occurrences.filter((occurrence) => {
+    const filteredOccurrences = occurrences.filter((occurrence) => {
     const matchesSearch =
       occurrence.scientificName.toLowerCase().includes(search.toLowerCase()) ||
       occurrence.commonName.toLowerCase().includes(search.toLowerCase());
