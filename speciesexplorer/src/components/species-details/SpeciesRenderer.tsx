@@ -91,9 +91,10 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
                 <div className="w-full p-4">
                     <img src={species.default_photo?.medium_url} className="rounded-lg w-full object-cover"></img>
                     <h1 className="flex justify-start pt-2">{species.preferred_common_name ?? "Common name unavailable"}</h1>
-                    <h2 className="flex justify-start text-gray-500">{species.name ?? "Scientific name unavailable"}</h2>
-                    <h3 className="flex justify-start pb-1">About</h3>
-                    <hr className="w-9/10"/>
+                    <h2 className="flex justify-start !text-gray-500 ">{species.name ?? "Scientific name unavailable"}</h2>
+                    <br />
+                    <h2 className="flex justify-start pb-1">About</h2>
+                    <hr />
                     <p className="flex justify-start pt-2"><strong className="mr-1">Animal Type: </strong> {species.iconic_taxon_name}</p>
                     <p className="flex justify-start"><strong className="mr-1">Conservation Status: </strong> {species.conservation_status?.status_name ?? "unknown"}</p>
                     <p className="flex justify-start"><strong className="mr-1">Observations: </strong> {species.observations_count}</p>
