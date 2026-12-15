@@ -94,29 +94,30 @@ export async function getStateOptions(
     const {data} = await gbifApi.get("/occurrence/search", {
         params: {
             iucnRedListCategory,
+            hasCoordinate: true,
             country,
             facet: "GADM_LEVEL_1_GID",
             facetLimit: 500,
             limit: 0
         }    
     });
-    const gids = data.facets[0]?.counts ?? [];
-    return Promise.all(
-        gids.map(async (g: {name: string; count: number}) => {
+    const gids: string[] = (data.facets[0]?.counts ?? []).map(
+        (c: {name: string}) => c.name
+    );
+
+    const names = await Promise.all(
+        gids.map(async (gid) => {
             const {data} = await gbifApi.get("/occurrence/search", {
                 params: {
                     iucnRedListCategory,
-                    gadmGid: g.name,
+                    gadmGid: gid,
                     limit: 1
                 }
             });
-            return {
-                value: g.name,
-                label: data.results[0]?.gadm?.level1?.name ?? g.name,
-                count: g.count
-            };
+            return data.results[0]?.gadm?.level1?.name ?? gid;
         })
     );
+    return [names, gids];
 }
 
 export async function getScientificNameOptions(
