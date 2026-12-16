@@ -24,11 +24,13 @@ const selectedIcon = L.divIcon({
 
 interface InteractiveMapProps {
   occurrences: SpeciesOccurrence[];
+  selectedOccurrence: SpeciesOccurrence | null;
   onSelectOccurrence: (occurrence: SpeciesOccurrence) => void;
 }
 
 function InteractiveMap({
   occurrences,
+  selectedOccurrence,
   onSelectOccurrence,
 }: InteractiveMapProps) {
   const selectedMarkerRef = useRef<L.Marker | null>(null);
@@ -61,7 +63,11 @@ function InteractiveMap({
           >
             {/*Information when marker is clicked*/}
             <Popup>
-              <strong>{species.commonName}</strong>
+              <strong>
+                {selectedOccurrence?.id === species.id
+                  ? selectedOccurrence.commonName
+                  : species.commonName}
+              </strong>
               <br />
               <em>{species.scientificName}</em>
               <br />

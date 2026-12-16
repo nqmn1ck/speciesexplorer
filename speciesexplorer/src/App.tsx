@@ -1,8 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import InteractiveMap from "./components/map/InteractiveMap";
-import { getGBIFOccurrenceFetch } from "./gbif-data/services/apiGbifService";
+import {
+  getGBIFOccurrenceFetch,
+  gbifApi,
+} from "./gbif-data/services/apiGbifService";
 import type { SpeciesOccurrence } from "./types/species";
 import "./App.css";
+
+async function getEnglishCommonName(taxonKey: number): Promise<string | null> {
+  const response = await gbifApi.get<{
+    results: {
+      vernacularName: string;
+      language?: string;
+      preferred?: boolean;
+    }[];
+  }>(`/species/${taxonKey}/vernacularNames`);
+
+  const englishNames = response.data.results.filter(
+    (name) => name.language?.toLowerCase() === "eng",
+  );
+  const preferredName = englishNames.find((name) => name.preferred);
+  return (
+    preferredName?.vernacularName ?? englishNames[0]?.vernacularName ?? null
+  );
+}
 
 function App() {
   const [occurrences, setOccurrences] = useState<SpeciesOccurrence[]>([]);
@@ -11,6 +32,27 @@ function App() {
   const [search, setSearch] = useState("");
   const [selectedOccurrence, setSelectedOccurrence] =
     useState<SpeciesOccurrence | null>(null);
+  const handleSelectOccurrence = async (occurrence: SpeciesOccurrence) => {
+    setSelectedOccurrence(occurrence);
+    if (!occurrence.taxonKey) return;
+    try {
+      const commonName = await getEnglishCommonName(occurrence.taxonKey);
+      if (commonName) {
+        setOccurrences((current) =>
+          current.map((item) =>
+            item.taxonKey === occurrence.taxonKey
+              ? { ...item, commonName }
+              : item,
+          ),
+        );
+        setSelectedOccurrence((current) =>
+          current?.id === occurrence.id ? { ...current, commonName } : current,
+        );
+      }
+    } catch (error) {
+      console.error("Unable to retrieve common name:", error);
+    }
+  };
   const [selectedCountry, setSelectedCountry] = useState("All countries");
 
   useEffect(() => {
@@ -22,7 +64,10 @@ function App() {
         setError(null);
 
         const response = await getGBIFOccurrenceFetch({
-          limit: 250,
+          iucnRedListCategory: "EN",
+          hasCoordinate: true,
+          hasGeospatialIssue: false,
+          limit: 300,
         });
 
         //keeps records with valid coordinates
@@ -36,12 +81,13 @@ function App() {
           )
           .map((record) => ({
             id: record.key,
+            taxonKey: record.taxonKey,
             scientificName: record.scientificName,
             commonName: record.species || record.scientificName,
             latitude: record.decimalLatitude,
             longitude: record.decimalLongitude,
             country: record.country || record.countryCode || "Unknown",
-            conservationStatus: "Not provided by GBIF",
+            conservationStatus: record.iucnRedListCategory ?? "Not available",
           }));
         if (!cancelled) {
           setOccurrences(mappedOccurrences);
@@ -128,7 +174,8 @@ function App() {
           <p>Showing {filteredOccurrences.length} observations from GBIF.</p>
           <InteractiveMap
             occurrences={filteredOccurrences}
-            onSelectOccurrence={setSelectedOccurrence}
+            selectedOccurrence={selectedOccurrence}
+            onSelectOccurrence={handleSelectOccurrence}
           />
           {selectedOccurrence && (
             <div className="species-info-panel">

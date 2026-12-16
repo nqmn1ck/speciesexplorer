@@ -1,5 +1,6 @@
 export interface SpeciesOccurrence {
   id: number;
+  taxonKey?: number;
   scientificName: string;
   commonName: string;
   latitude: number;
