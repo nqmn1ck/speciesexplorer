@@ -25,6 +25,10 @@ async function getEnglishCommonName(taxonKey: number): Promise<string | null> {
   );
 }
 
+const commonNameOverrides: Record<string, string> = {
+  "Oryctolagus cuniculus (Linnaeus, 1758)": "European Rabbit",
+};
+
 async function searchGBIFByCommonName(searchTerm: string): Promise<number[]> {
   const response = await gbifApi.get<{
     results: {
@@ -83,6 +87,14 @@ function App() {
     useState<SpeciesOccurrence | null>(null);
 
   const handleSelectOccurrence = async (occurrence: SpeciesOccurrence) => {
+    const overrideName = commonNameOverrides[occurrence.scientificName];
+    if (overrideName) {
+      setSelectedOccurrence({
+        ...occurrence,
+        commonName: overrideName,
+      });
+      return;
+    }
     setSelectedOccurrence(occurrence);
     if (!occurrence.taxonKey) return;
     try {
