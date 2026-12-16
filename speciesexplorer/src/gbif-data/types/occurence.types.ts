@@ -13,6 +13,12 @@ export interface GBIFOccurrence {
   country?: string;
   countryCode?: string;
   stateProvince?: string;
+  gadmGid?: string;
+  gadm?: {
+    level1?: {
+      name?: string;
+    };
+  };
   eventDate?: string;
   kingdom?: string;
   phylum?: string;
@@ -35,14 +41,21 @@ export type GBIFOccurrenceResponse = GBIFSearchResponse;
 export interface GBIFOccurrenceSearchParams {
   country?: string;
   stateProvince?: string;
+  gadmGid?: string;
   taxonKey?: number;
+  speciesKey?: number;
   scientificName?: string;
   iucnRedListCategory?: ThreatenedCategory;
   hasCoordinate?: boolean;
   hasGeospatialIssue?: boolean;
   limit?: number;
   offset?: number;
-  facet?: "COUNTRY" | "STATE_PROVINCE" | "SCIENTIFIC_NAME";
+  facet?:
+    | "COUNTRY"
+    | "STATE_PROVINCE"
+    | "SCIENTIFIC_NAME"
+    | "SPECIES_KEY"
+    | "GADM_LEVEL_1_GID";
   facetLimit?: number;
 }
 

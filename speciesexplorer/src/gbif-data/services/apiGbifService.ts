@@ -18,7 +18,7 @@ export const gbifApi = axios.create({
 
 export async function getOccurrences(
   country = DEFAULT_COUNTRY,
-  stateProvince?: string,
+  gadmGid?: string,
   scientificName?: string,
   iucnRedListCategory = DEFAULT_RED_LIST_CATEGORY,
   limit = 300,
@@ -26,7 +26,7 @@ export async function getOccurrences(
 ): Promise<GBIFOccurrence[]> {
   const data = await getGBIFOccurrenceFetch({
     country,
-    stateProvince,
+    gadmGid,
     scientificName,
     iucnRedListCategory,
     hasCoordinate: true,
@@ -46,20 +46,48 @@ export async function getGBIFOccurrenceFetch(
   return data;
 }
 
+export async function getUniqueOccurrences(
+    country = DEFAULT_COUNTRY,
+    gadmGid?: string,
+    iucnRedListCategory = DEFAULT_RED_LIST_CATEGORY,
+): Promise<GBIFOccurrence[]> {
+  const speciesOptions = await getDropdownOptions(
+    "SPECIES_KEY",
+    country,
+    gadmGid,
+    iucnRedListCategory,
+  );
+  const responses = await Promise.all(
+    speciesOptions.map(({ name }) =>
+      gbifApi.get<GBIFSearchResponse>("/occurrence/search", {
+        params: {
+          iucnRedListCategory,
+          hasCoordinate: true,
+          hasGeospatialIssue: false,
+          country,
+          gadmGid,
+          speciesKey: name,
+          limit: 1,
+        },
+      }),
+    ),
+  );
+  return responses.flatMap(({ data }) => data.results.slice(0, 1));
+}
+
 /* 
     Options for country, state, and species dropdown menus
 */
-
 export async function getDropdownOptions(
-  facet: "COUNTRY" | "STATE_PROVINCE" | "SCIENTIFIC_NAME",
+  facet: NonNullable<GBIFOccurrenceSearchParams["facet"]>,
   country?: string,
-  stateProvince?: string,
+  gadmGid?: string,
   iucnRedListCategory?: ThreatenedCategory,
 ) {
   const data = await getGBIFOccurrenceFetch({
     iucnRedListCategory,
     country,
-    stateProvince,
+    gadmGid,
     facet,
     facetLimit: 500,
     limit: 0,
@@ -71,19 +99,42 @@ export async function getCountryOptions() {
   return getDropdownOptions("COUNTRY");
 }
 
-export async function getStateOptions(country = DEFAULT_COUNTRY) {
-  return getDropdownOptions("STATE_PROVINCE", country);
+export async function getStateOptions(
+  country = DEFAULT_COUNTRY,
+  iucnRedListCategory = DEFAULT_RED_LIST_CATEGORY,
+): Promise<[string[], string[]]> {
+  const response = await getGBIFOccurrenceFetch({
+    iucnRedListCategory,
+    hasCoordinate: true,
+    country,
+    facet: "GADM_LEVEL_1_GID",
+    facetLimit: 500,
+    limit: 0,
+  });
+  const gids = (response.facets?.[0]?.counts ?? []).map(({ name }) => name);
+  const names = await Promise.all(
+    gids.map(async (gadmGid) => {
+      const data = await getGBIFOccurrenceFetch({
+        country,
+        iucnRedListCategory,
+        gadmGid,
+        limit: 1,
+      });
+      return data.results[0]?.gadm?.level1?.name ?? gadmGid;
+    }),
+  );
+  return [names, gids];
 }
 
 export async function getScientificNameOptions(
   country = DEFAULT_COUNTRY,
-  state?: string,
+  gadmGid?: string,
   iucnRedListCategory = DEFAULT_RED_LIST_CATEGORY,
 ) {
   return getDropdownOptions(
     "SCIENTIFIC_NAME",
     country,
-    state,
+    gadmGid,
     iucnRedListCategory,
   );
 }
