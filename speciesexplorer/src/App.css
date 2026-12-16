@@ -167,7 +167,7 @@
 
   &::before,
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: -4.5px;
     border: 5px solid transparent;
@@ -180,5 +180,22 @@
   &::after {
     right: 0;
     border-right-color: var(--border);
+  }
+}
+
+.interactive-map {
+  width: 100%;
+  height: 600px;
+}
+
+@media (max-width: 768px) {
+  .interactive-map {
+    height: 450px;
+  }
+}
+
+@media (max-width: 480px) {
+  .interactive-map {
+    height: 350px;
   }
 }
