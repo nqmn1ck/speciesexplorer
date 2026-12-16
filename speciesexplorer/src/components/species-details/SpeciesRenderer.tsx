@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import CharityList from "./CharityList";
+import noImageAvailable from "../../assets/No_Image_Available.jpg"; //Asset is from Wikimedia Commons
 
 interface Species {
     id: number;
@@ -23,7 +25,6 @@ interface SpeciesPhoto {
     attribution_name: string;
     license_code: string;
     medium_url: string;
-    square_url: string;
     url: string;
 }
 
@@ -89,7 +90,8 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
             {species && (
                 <div className="w-full p-4">
-                    <img src={species.default_photo?.medium_url} className="rounded-lg w-full object-cover"></img>
+                    <img src={species.default_photo?.medium_url ?? noImageAvailable} className="rounded-lg w-full object-cover"></img>
+                    <p className="text-sm">{species.default_photo?.attribution}</p>
                     <h1 className="flex justify-start pt-2">{species.preferred_common_name ?? "Common name unavailable"}</h1>
                     <h2 className="flex justify-start !text-gray-500 ">{species.name ?? "Scientific name unavailable"}</h2>
                     <br />
@@ -101,6 +103,15 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
                     <p className="flex justify-start"><a href={species.wikipedia_url} target="_blank" rel="noopener noreferrer">Click Here For More Info!</a></p>
                 </div>
             )}
+
+            {species && (
+                <div className="w-full p-4">
+                    <h2 className="flex justify-start">Related Charities: </h2>
+                    <hr />
+                    <CharityList searchTerm={species?.preferred_common_name ?? species?.name ?? "Endangered Animals"} />
+                </div>   
+            )}
+
         </div>
     );
 }
