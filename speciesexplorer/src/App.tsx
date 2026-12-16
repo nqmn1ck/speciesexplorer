@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import './App.css'
+import SpeciesProfile from './components/species-details/SpeciesRenderer'
 import { Navigate, Route, Routes } from "react-router-dom";
 import ExplorerPage from "./pages/ExplorerPage";
 
