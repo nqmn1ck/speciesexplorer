@@ -25,6 +25,55 @@ async function getEnglishCommonName(taxonKey: number): Promise<string | null> {
   );
 }
 
+async function searchGBIFByCommonName(searchTerm: string): Promise<number[]> {
+  const response = await gbifApi.get<{
+    results: {
+      key: number;
+      nubKey?: number;
+    }[];
+  }>("/species/search", {
+    params: {
+      q: searchTerm,
+      qField: "VERNACULAR",
+      rank: "SPECIES",
+      status: "ACCEPTED",
+      datasetKey: "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
+      limit: 100,
+    },
+  });
+
+  const candidateKeys = [
+    ...new Set(
+      response.data.results.flatMap((result) =>
+        result.nubKey ? [result.key, result.nubKey] : [result.key],
+      ),
+    ),
+  ];
+
+  const matchingKeys = await Promise.all(
+    candidateKeys.map(async (taxonKey) => {
+      const commonName = await getCachedEnglishCommonName(taxonKey);
+
+      return commonName?.toLowerCase().includes(searchTerm.toLowerCase())
+        ? taxonKey
+        : null;
+    }),
+  );
+  return matchingKeys.filter((key): key is number => key !== null);
+}
+
+const commonNameCache = new Map<number, string | null>();
+async function getCachedEnglishCommonName(
+  taxonKey: number,
+): Promise<string | null> {
+  if (commonNameCache.has(taxonKey)) {
+    return commonNameCache.get(taxonKey)!;
+  }
+  const commonName = await getEnglishCommonName(taxonKey);
+  commonNameCache.set(taxonKey, commonName);
+  return commonName;
+}
+
 function App() {
   const [occurrences, setOccurrences] = useState<SpeciesOccurrence[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +81,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [selectedOccurrence, setSelectedOccurrence] =
     useState<SpeciesOccurrence | null>(null);
+
   const handleSelectOccurrence = async (occurrence: SpeciesOccurrence) => {
     setSelectedOccurrence(occurrence);
     if (!occurrence.taxonKey) return;
@@ -53,6 +103,38 @@ function App() {
       console.error("Unable to retrieve common name:", error);
     }
   };
+
+  const [commonNameSearchTaxonKeys, setCommonNameSearchTaxonKeys] = useState<
+    number[]
+  >([]);
+  useEffect(() => {
+    const searchTerm = search.trim();
+
+    if (!searchTerm) {
+      setCommonNameSearchTaxonKeys([]);
+      return;
+    }
+
+    let isCancelled = false;
+    const searchTimer = setTimeout(async () => {
+      try {
+        const taxonKeys = await searchGBIFByCommonName(searchTerm);
+        if (!isCancelled) {
+          setCommonNameSearchTaxonKeys(taxonKeys);
+        }
+      } catch (error) {
+        console.error("CommonName search failed:", error);
+        if (!isCancelled) {
+          setCommonNameSearchTaxonKeys([]);
+        }
+      }
+    }, 100);
+    return () => {
+      isCancelled = true;
+      clearTimeout(searchTimer);
+    };
+  }, [search]);
+
   const [selectedCountry, setSelectedCountry] = useState("All countries");
 
   useEffect(() => {
@@ -118,10 +200,14 @@ function App() {
     () =>
       occurrences.filter((occurrence) => {
         const matchesSearch =
+          !search.trim() ||
           occurrence.scientificName
             .toLowerCase()
-            .includes(search.toLowerCase()) ||
-          occurrence.commonName.toLowerCase().includes(search.toLowerCase());
+            .includes(search.trim().toLowerCase()) ||
+          occurrence.commonName
+            .toLowerCase()
+            .includes(search.trim().toLowerCase()) ||
+          commonNameSearchTaxonKeys.includes(occurrence.taxonKey ?? -1);
 
         const matchesCountry =
           selectedCountry === "All countries" ||
@@ -129,7 +215,7 @@ function App() {
 
         return matchesSearch && matchesCountry;
       }),
-    [occurrences, search, selectedCountry],
+    [occurrences, search, selectedCountry, commonNameSearchTaxonKeys],
   );
   return (
     <div>
