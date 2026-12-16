@@ -27,7 +27,7 @@ function CharityList({ searchTerm }: CharityListProps) {
         setLoading(true);
         setError(null);
 
-        fetch(`https://partners.every.org/v0.2/search/${searchTerm}?apiKey=${apikey}&take=3&causes=conservation,environment,animals`)
+        fetch(`https://partners.every.org/v0.2/search/${searchTerm}?apiKey=${apikey}&take=2&causes=conservation,environment,animals`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch charities.");

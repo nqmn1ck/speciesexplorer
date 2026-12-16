@@ -44,7 +44,6 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    //Species API Call
     useEffect(() => {
 
         if (!scientificName.trim()) {
@@ -54,6 +53,7 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
         setLoading(true);
         setError(null);
+        setSpecies(null);
 
         fetch(`https://api.inaturalist.org/v1/taxa?q=${scientificName}&rank=species`)
             .then((response) => {
