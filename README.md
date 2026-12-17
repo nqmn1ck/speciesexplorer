@@ -1,12 +1,54 @@
-# speciesexplorer
-endangered species explorer
+# Endangered Species Explorer
+The purpose of this application is to provide the user with a way to search for endangered species and provide details on a selected endangered species. When viewing details on a specific species, the user will also be provided a list of relevant charities (if available) if they would like to support any individual cause.
 
-## Resources
+## Features
+- User Log In/Log Out
+- Endangered Species Querying via GBIF API
+- Map Filtering (by country/state and species)
+- View Species Details via iNaturalist API
+- View Related Charities via every.org Charity API
+
+## Technologies
+- React
+- Typescript
+- HTML5
+- CSS3
+- Tailwindcss
+- Material UI
+- React Router and DOM
+- Reach Leaflet Cluster
+- Fetch API and Axios
+- Vite
+- Git
+- Github
+
+## Architecture
+### Components
+We split our application into multiple reusable UI components. More specifically:
+- UI: We have components that handle the UI, user authentication, and page navigation.
+- Map: We have components that call data from GBIF and render those points on a map.
+- Species Profile: We have components that call data from iNaturalist and every.org Charity API to render species details and related charities.
+
+### Services
+- TO DO
+
+### Routing
+We use React Router in order to create routes between our different pages:
+- User Sign In / Sign Up Page
+- Species Explorer Page
+
+### State Management
+- TO DO
+
+## APIs Used
 
 Species data:
-- IUCN Red List https://api.iucnredlist.org/
-- GBIF https://techdocs.gbif.org/en/openapi/
-- iNaturalist https://api.inaturalist.org/v2/docs/
+- IUCN Red List - https://api.iucnredlist.org/
+- GBIF - https://techdocs.gbif.org/en/openapi/
+- iNaturalist - https://api.inaturalist.org/v2/docs/
+
+Charity data:
+- Every.org Charity API - https://docs.every.org/docs/intro
   
 Maps:
 - REACT Leaflet https://react-leaflet.js.org/
@@ -38,17 +80,11 @@ https://api.gbif.org/v1/occurrence/search?country={COUNTRY}&stateProvince={STATE
 - sets the offset of where to start retrieving records, used when doing multiple calls to retrieve information
 Note: duplicate records can be returned, filter by taxon or scientific name.
 
-**We will want to create a model for GBIF data.**
-### iNaturalist
-- Optional feature
-- Provides observational photos and details for each species
-**API call format:**
-require photos:
-```
-https://api.inaturalist.org/v1/observations?photos=true&per_page=20
-```
 
-find taxon data by scientific name:
+### iNaturalist
+- Provides observational photos and details for each species
+**API call format:** \
+Querying taxon data by scientific name:
 ```
 https://api.inaturalist.org/v1/taxa?q={SCIENTIFIC_NAME}&rank=species
 ```
@@ -56,35 +92,40 @@ returns
 - id
 - name
 - preferred_common_name
-- rank
 - observations_count
 - default_photo
 - wikipedia_url
 - conservation_status
-- ancestors
 
-find observations by taxon and location:
+### every.org Charity API
+- Provides a list of charities given a search term. Requires an API Key
 ```
-https://api.inaturalist.org/v1/observations?taxon_id={INATURALIST_TAXON_ID}&place_id={PLACE_ID}&photos=true&per_page={PAGE_SIZE}
+https://partners.every.org/v0.2/search/${searchTerm}?apiKey=${apikey}
 ```
-- returns a bunch of observational information and photos, more research needed
-{PAGE_SIZE}:
-- the number of observations we want to fetch
 
-## UI Draft
-<img width="2412" height="1296" alt="Untitled" src="https://github.com/user-attachments/assets/2a940eeb-e3c7-4014-9717-97c95de8a2e7" />
+returns a list of nonprofits, which each contain:
+- id
+- name
+- description
+- logoUrl
 
+The API call can be augmented with the following
+- take{number_of_results} - determines the number of results to return
+- causes={cause1,cause2} - filter results by causes/tags. Multiple causes can be used (separated by commas), which will perform an OR filter on all terms. 
 
-## Features
-- User Login/Logout
-  - hashed PostgreSQL stored on Neon free database?
-- GBIF Database Queries
-  - Store call returns as species objects
-- REACT Leaflet Interactable Map
-  - Filter by country and/or state
-  - Filter by species found in the selected country/state
-  - Markers for each GBIF observation in the area, using the GBIF lat/lon data to place each marker.
-- Selected Species Information
-  - Photo(s) from iNaturalist API photo query
-  - Relevant species info from GBIF
-  - Optional: charity organizations related to the species/family
+## Setup Instructions
+1.) Generate every.org Charity API Key
+The every.org Charity API requires an API key in order to pull related charities. To do this:
+- Create a every.org account
+- Navigate to the developer panel
+- Generate a public API key
+- Inside the project, create a .env file and add this line (add your API key): 
+```
+VITE_EVERYORG_CHARITY_KEY=your_api_key_here
+```
+
+2.) Navigate to the innermost speciesexplorer folder and run "npm run dev" inside the terminal
+
+## Known Limitations
+- The iNaturalist API is built on community-sourced data, meaning that rare or hard-to-reach endangered species may not have a profile to pull from since it will not have any observations.
+- If a species is rare/unique enough, there may not be any related charties for that species. In this case, the Charity API may pull in charities with words similar but not related to the search term or charities that are mistagged.
