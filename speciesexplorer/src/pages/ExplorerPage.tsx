@@ -238,7 +238,14 @@ export default function ExplorerPage() {
         title={selectedSpecies?.commonName ?? selectedSpecies?.scientificName ?? "Species details"}
       >
         {selectedSpecies && (
-          <SpeciesProfile scientificName={selectedSpecies.scientificName} />
+          <SpeciesProfile
+            scientificName={
+              selectedSpecies.scientificName
+                .split(/\s+/)
+                .slice(0, 2)
+                .join(" ")
+            }
+          />
         )}
       </SidePanel>
     </AppShell>
