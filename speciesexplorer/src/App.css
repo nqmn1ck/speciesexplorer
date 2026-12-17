@@ -183,6 +183,26 @@
   }
 }
 
+.species-picture-layout {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.species-picture-layout .species-image {
+  width: 250px;
+  max-width: 40%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.species-info-panel {
+  flex: 1;
+  min-width: 0;
+}
+
 .interactive-map {
   width: 100%;
   height: 600px;
@@ -197,5 +217,17 @@
 @media (max-width: 480px) {
   .interactive-map {
     height: 350px;
+  }
+}
+
+@media (max-width: 550px) {
+  .species-picture-layout {
+    flex-direction: column;
+  }
+
+  .species-picture-layout .species-image {
+    width: 100%;
+    max-width: 100%;
+    max-height: 250px;
   }
 }

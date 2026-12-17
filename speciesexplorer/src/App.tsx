@@ -6,6 +6,7 @@ import {
 } from "./gbif-data/services/apiGbifService";
 import type { SpeciesOccurrence } from "./types/species";
 import "./App.css";
+import SpeciesImage from "./components/species-details/SpeciesImage";
 
 async function getEnglishCommonName(taxonKey: number): Promise<string | null> {
   const response = await gbifApi.get<{
@@ -148,6 +149,7 @@ function App() {
   }, [search]);
 
   const [selectedCountry, setSelectedCountry] = useState("All countries");
+  const [selectedState, setSelectedState] = useState("All states");
 
   useEffect(() => {
     let cancelled = false;
@@ -157,15 +159,31 @@ function App() {
         setLoading(true);
         setError(null);
 
-        const response = await getGBIFOccurrenceFetch({
-          iucnRedListCategory: "EN",
-          hasCoordinate: true,
-          hasGeospatialIssue: false,
-          limit: 300,
-        });
+        const response = await Promise.all([
+          getGBIFOccurrenceFetch({
+            iucnRedListCategory: "EN",
+            hasCoordinate: true,
+            hasGeospatialIssue: false,
+            limit: 300,
+          }),
+          getGBIFOccurrenceFetch({
+            iucnRedListCategory: "CR",
+            hasCoordinate: true,
+            hasGeospatialIssue: false,
+            limit: 300,
+          }),
+          getGBIFOccurrenceFetch({
+            iucnRedListCategory: "VU",
+            hasCoordinate: true,
+            hasGeospatialIssue: false,
+            limit: 300,
+          }),
+        ]);
+
+        const records = response.flatMap((response) => response.results);
 
         //keeps records with valid coordinates
-        const mappedOccurrences: SpeciesOccurrence[] = response.results
+        const mappedOccurrences: SpeciesOccurrence[] = records
           .filter(
             (record) =>
               typeof record.decimalLatitude === "number" &&
@@ -181,6 +199,7 @@ function App() {
             latitude: record.decimalLatitude,
             longitude: record.decimalLongitude,
             country: record.country || record.countryCode || "Unknown",
+            stateProvince: record.stateProvince || "Unknown",
             conservationStatus: record.iucnRedListCategory ?? "Not available",
           }));
         if (!cancelled) {
@@ -208,6 +227,13 @@ function App() {
   const countries = Array.from(
     new Set(occurrences.map((occurrence) => occurrence.country)),
   ).sort();
+  const states = Array.from(
+    new Set(
+      occurrences
+        .map((occurrence) => occurrence.stateProvince)
+        .filter((state) => state && state !== "Unknown"),
+    ),
+  ).sort();
   const filteredOccurrences = useMemo(
     () =>
       occurrences.filter((occurrence) => {
@@ -225,9 +251,19 @@ function App() {
           selectedCountry === "All countries" ||
           occurrence.country === selectedCountry;
 
-        return matchesSearch && matchesCountry;
+        const matchesState =
+          selectedState === "All states" ||
+          occurrence.stateProvince === selectedState;
+
+        return matchesSearch && matchesCountry && matchesState;
       }),
-    [occurrences, search, selectedCountry, commonNameSearchTaxonKeys],
+    [
+      occurrences,
+      search,
+      selectedCountry,
+      selectedState,
+      commonNameSearchTaxonKeys,
+    ],
   );
   return (
     <div>
@@ -260,11 +296,24 @@ function App() {
                 </option>
               ))}
             </select>
+            <label htmlFor="state-filter">Filter by state: </label>
+            <select
+              value={selectedState}
+              onChange={(event) => setSelectedState(event.target.value)}
+            >
+              <option value="All states">All states</option>
+              {states.map((state) => (
+                <option key={state} value={state}>
+                  {state}
+                </option>
+              ))}
+            </select>
           </div>
           <button
             onClick={() => {
               setSearch("");
               setSelectedCountry("All countries");
+              setSelectedState("All states");
             }}
           >
             Clear Filters
@@ -276,30 +325,41 @@ function App() {
             onSelectOccurrence={handleSelectOccurrence}
           />
           {selectedOccurrence && (
-            <div className="species-info-panel">
-              <h2>{selectedOccurrence.commonName}</h2>
+            <div className="species-picture-layout">
+              <SpeciesImage
+                scientificName={selectedOccurrence.scientificName}
+              />
 
-              <p>
-                <strong>Scientific Name:</strong>{" "}
-                <em>{selectedOccurrence.scientificName}</em>
-              </p>
+              <div className="species-info-panel">
+                <h2>{selectedOccurrence.commonName}</h2>
 
-              <p>
-                <strong>Country:</strong> {selectedOccurrence.country}
-              </p>
+                <p>
+                  <strong>Scientific Name:</strong>{" "}
+                  <em>{selectedOccurrence.scientificName}</em>
+                </p>
 
-              <p>
-                <strong>Conservation Status:</strong>{" "}
-                {selectedOccurrence.conservationStatus || "Not available"}
-              </p>
+                <p>
+                  <strong>Country:</strong> {selectedOccurrence.country}
+                </p>
 
-              <p>
-                <strong>Latitude:</strong> {selectedOccurrence.latitude}
-              </p>
+                <p>
+                  <strong>State / Province:</strong>{" "}
+                  {selectedOccurrence.stateProvince || "Not available"}
+                </p>
 
-              <p>
-                <strong>Longitude:</strong> {selectedOccurrence.longitude}
-              </p>
+                <p>
+                  <strong>Conservation Status:</strong>{" "}
+                  {selectedOccurrence.conservationStatus || "Not available"}
+                </p>
+
+                <p>
+                  <strong>Latitude:</strong> {selectedOccurrence.latitude}
+                </p>
+
+                <p>
+                  <strong>Longitude:</strong> {selectedOccurrence.longitude}
+                </p>
+              </div>
             </div>
           )}
           {filteredOccurrences.length === 0 && (

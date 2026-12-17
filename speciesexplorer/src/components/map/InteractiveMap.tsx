@@ -73,6 +73,8 @@ function InteractiveMap({
               <br />
               Country: {species.country}
               <br />
+              State / Province: {species.stateProvince || "Not available"}
+              <br />
               Status: {species.conservationStatus}
             </Popup>
           </Marker>

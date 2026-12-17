@@ -6,5 +6,6 @@ export interface SpeciesOccurrence {
   latitude: number;
   longitude: number;
   country: string;
+  stateProvince: string;
   conservationStatus: string;
 }
