@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import type { ConservationStatus, SpeciesFilters } from "../types/species";
+import type { ConservationStatus, SpeciesFilters } from "../iNaturalist/types/species";
 
 const INITIAL: SpeciesFilters = { search: "", country: "", stateProvince: "", statuses: [] };
 

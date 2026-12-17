@@ -1,4 +1,4 @@
-import type { ConservationStatus } from "./types/species";
+import type { ConservationStatus } from "./iNaturalist/types/species";
 
 export const STATUS_OPTIONS: { value: ConservationStatus; label: string; description: string }[] = [
   { value: "VU", label: "VU", description: "Vulnerable" },

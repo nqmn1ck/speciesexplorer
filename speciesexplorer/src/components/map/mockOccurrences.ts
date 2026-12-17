@@ -1,4 +1,4 @@
-import type { SpeciesOccurrence } from "../../types/species";
+import type { SpeciesOccurrence } from "../../iNaturalist/types/species";
 
 export const mockOccurrences: SpeciesOccurrence[] = [
   {

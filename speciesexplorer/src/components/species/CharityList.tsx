@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import type { Charity } from "../../types/species";
+import type { Charity } from "../../iNaturalist/types/species";
 
 /**
  * PLACEHOLDER: "Help this species" section (US-31). Render a card per charity with name,

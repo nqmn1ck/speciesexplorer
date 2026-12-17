@@ -1,6 +1,6 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import type { SpeciesOccurrence } from "../../types/species";
+import type { SpeciesOccurrence } from "../../iNaturalist/types/species";
 import { memo, useRef } from "react";
 import L from "leaflet";
 

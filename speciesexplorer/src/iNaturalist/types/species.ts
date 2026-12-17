@@ -17,6 +17,19 @@ export interface Occurrence {
   family?: string;
 }
 
+/** One occurrence formatted for the legacy interactive map. */
+export interface SpeciesOccurrence {
+  id: number;
+  speciesId?: string;
+  taxonKey?: number;
+  scientificName: string;
+  commonName: string;
+  latitude: number;
+  longitude: number;
+  country: string;
+  conservationStatus: string;
+}
+
 /** A species, built by grouping occurrences */
 export interface Species {
   id: string;

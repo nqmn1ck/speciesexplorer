@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import type { Species } from "../../types/species";
+import type { Species } from "../../iNaturalist/types/species";
 
 /**
  * PLACEHOLDER: "About" section. Show GBIF fields: kingdom, family, last observed, locality.

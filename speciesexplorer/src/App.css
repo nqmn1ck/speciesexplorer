@@ -187,17 +187,6 @@
 
 .interactive-map {
   width: 100%;
-  height: 600px;
-}
-
-@media (max-width: 768px) {
-  .interactive-map {
-    height: 450px;
-  }
-}
-
-@media (max-width: 480px) {
-  .interactive-map {
-    height: 350px;
-  }
+  flex: 1;
+  min-height: 0;
 }

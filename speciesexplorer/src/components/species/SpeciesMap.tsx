@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import type { Species } from "../../types/species";
+import type { Species } from "../../iNaturalist/types/species";
 
 export interface SpeciesMapProps {
   /** Species currently shown (already filtered). Each has `occurrences` with lat/lon: one marker per occurrence. */

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Occurrence, SpeciesFilters } from "../types/species";
+import type { Occurrence, SpeciesFilters } from "../iNaturalist/types/species";
 import { fetchOccurrences } from "../services/gbifService";
-import { groupBySpecies } from "../utils/groupBySpecies";
+import { groupBySpecies } from "../iNaturalist/utils/groupBySpecies";
 import { useDebouncedValue } from "./useDebouncedValue";
 
 
@@ -25,7 +25,7 @@ export function useSpecies(filters: SpeciesFilters) {
     )
       .then((data) => { setOccurrences(data); setLoading(false); })
       .catch((e: unknown) => {
-        if (e instanceof DOMException && e.name === "AbortError") return; // superseded by a newer request
+        if (controller.signal.aborted) return;
         setError(e instanceof Error ? e.message : "Something went wrong while loading species.");
         setLoading(false);
       });

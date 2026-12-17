@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Species, SpeciesDetailsData } from "../types/species";
+import type { Species, SpeciesDetailsData } from "../iNaturalist/types/species";
 import { fetchSpeciesPhotos } from "../services/inaturalistService";
 
 

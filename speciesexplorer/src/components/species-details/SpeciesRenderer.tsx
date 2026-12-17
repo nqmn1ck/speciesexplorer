@@ -55,7 +55,8 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
         setError(null);
         setSpecies(null);
 
-        fetch(`https://api.inaturalist.org/v1/taxa?q=${scientificName}&rank=species`)
+        const taxonName = scientificName.split(/\s+/).slice(0, 2).join(" ");
+        fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(taxonName)}&rank=species`)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error("Failed to fetch species or Species unavailable.");

@@ -1,4 +1,4 @@
-import type { Occurrence } from "../types/species";
+import type { Occurrence } from "../iNaturalist/types/species";
 
 /** Placeholder data so the UI works before the GBIF service is connected. */
 export const MOCK_OCCURRENCES: Occurrence[] = [

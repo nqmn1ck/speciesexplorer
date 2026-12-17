@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
-import type { SpeciesDetailsData } from "../../types/species";
+import type { SpeciesDetailsData } from "../../iNaturalist/types/species";
 import { StatusChip } from "../ui/StatusChip";
 import { SpeciesPhotos } from "./SpeciesPhotos";
 import { SpeciesInfo } from "./SpeciesInfo";

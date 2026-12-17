@@ -46,7 +46,7 @@ export function SidePanel({ open, onClose, title, children }: Props) {
   return (
     <Slide direction="left" in={open} mountOnEnter unmountOnExit>
       <Paper square elevation={4} role="region" aria-label={title}
-        sx={{ position: "absolute", top: 0, right: 0, bottom: 0, width: 380, overflowY: "auto", zIndex: 500 }}>
+        sx={{ position: "absolute", top: 0, right: 0, bottom: 0, width: 580, overflowY: "auto", zIndex: 500 }}>
         {content}
       </Paper>
     </Slide>
