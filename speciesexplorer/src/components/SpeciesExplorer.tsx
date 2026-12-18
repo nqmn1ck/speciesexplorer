@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import InteractiveMap from "./map/InteractiveMap";
-import {
-  getEnglishCommonName,
-  searchGBIFByCommonName,
-} from "../gbif-data/services/apiGbifService";
+import { getEnglishCommonName } from "../gbif-data/services/apiGbifService";
 import type {
   Species,
   SpeciesOccurrence,
@@ -15,19 +12,12 @@ const commonNameOverrides: Record<string, string> = {
 
 export default function SpeciesExplorer({
   species,
-  loading: pageLoading,
-  error: pageError,
   onSelectOccurrence,
 }: {
   species: Species[];
-  loading: boolean;
-  error: string | null;
   onSelectOccurrence: (occurrence: SpeciesOccurrence) => void;
 }) {
   const [occurrences, setOccurrences] = useState<SpeciesOccurrence[]>([]);
-  const [loading, setLoading] = useState(pageLoading);
-  const [error, setError] = useState(pageError);
-  const [search, setSearch] = useState("");
   const [selectedOccurrence, setSelectedOccurrence] =
     useState<SpeciesOccurrence | null>(null);
 
@@ -55,47 +45,11 @@ export default function SpeciesExplorer({
     }
   };
 
-  const [commonNameSearchTaxonKeys, setCommonNameSearchTaxonKeys] = useState<
-    number[]
-  >([]);
-  useEffect(() => {
-    const searchTerm = search.trim();
-
-    if (!searchTerm) {
-      setCommonNameSearchTaxonKeys([]);
-      return;
-    }
-
-    let isCancelled = false;
-    const searchTimer = setTimeout(async () => {
-      try {
-        const taxonKeys = await searchGBIFByCommonName(searchTerm);
-        if (!isCancelled) {
-          setCommonNameSearchTaxonKeys(taxonKeys);
-        }
-      } catch (error) {
-        console.error("CommonName search failed:", error);
-        if (!isCancelled) {
-          setCommonNameSearchTaxonKeys([]);
-        }
-      }
-    }, 100);
-    return () => {
-      isCancelled = true;
-      clearTimeout(searchTimer);
-    };
-  }, [search]);
-
-  const [selectedCountry, setSelectedCountry] = useState("All countries");
-
   useEffect(() => {
     let cancelled = false;
 
     async function loadOccurrences() {
       try {
-        setLoading(pageLoading);
-        setError(pageError);
-
         const response = species.flatMap((item) =>
           item.occurrences.map((occurrence) => ({
             ...occurrence,
@@ -128,11 +82,7 @@ export default function SpeciesExplorer({
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load GBIF observations.",
-          );
+          console.error("Unable to load GBIF observations:", err);
         }
       }
     }
@@ -140,34 +90,12 @@ export default function SpeciesExplorer({
     return () => {
       cancelled = true;
     };
-  }, [species, pageLoading, pageError]);
-
-  const filteredOccurrences = useMemo(
-    () =>
-      occurrences.filter((occurrence) => {
-        const matchesSearch =
-          !search.trim() ||
-          occurrence.scientificName
-            .toLowerCase()
-            .includes(search.trim().toLowerCase()) ||
-          occurrence.commonName
-            .toLowerCase()
-            .includes(search.trim().toLowerCase()) ||
-          commonNameSearchTaxonKeys.includes(occurrence.taxonKey ?? -1);
-
-        const matchesCountry =
-          selectedCountry === "All countries" ||
-          occurrence.country === selectedCountry;
-
-        return matchesSearch && matchesCountry;
-      }),
-    [occurrences, search, selectedCountry, commonNameSearchTaxonKeys],
-  );
+  }, [species]);
 
   return (
     <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column" }}>
           <InteractiveMap
-            occurrences={filteredOccurrences}
+            occurrences={occurrences}
             selectedOccurrence={selectedOccurrence}
             onSelectOccurrence={handleSelectOccurrence}
           />

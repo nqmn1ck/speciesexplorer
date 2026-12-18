@@ -228,8 +228,6 @@ export default function ExplorerPage() {
       {/* PLUG IN: React Leaflet map. Fills the main area. */}
       <SpeciesExplorer
         species={species}
-        loading={pageLoading}
-        error={pageError}
         onSelectOccurrence={selectMapOccurrence}
       />
       <MapStatusOverlay loading={pageLoading} error={pageError} isEmpty={!pageLoading && !pageError && species.length === 0} onRetry={retry} />
