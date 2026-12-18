@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Tooltip } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { SpeciesOccurrence } from "../../iNaturalist/types/species";
 import { memo, useRef } from "react";
@@ -61,8 +61,8 @@ function InteractiveMap({
               },
             }}
           >
-            {/*Information when marker is clicked*/}
-            <Popup>
+            {/*Information when marker is hovered*/}
+            <Tooltip>
               <strong>
                 {selectedOccurrence?.id === species.id
                   ? selectedOccurrence.commonName
@@ -74,7 +74,7 @@ function InteractiveMap({
               Country: {species.country}
               <br />
               Status: {species.conservationStatus}
-            </Popup>
+            </Tooltip>
           </Marker>
         ))}
       </MarkerClusterGroup>
