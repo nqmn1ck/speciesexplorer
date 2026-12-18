@@ -18,6 +18,7 @@ import {
   getStateOptions,
 } from "../gbif-data/services/apiGbifService"
 import SpeciesExplorer from "../components/SpeciesExplorer";
+import { useAuth } from "../auth/AuthContext";
 
 function OccurrenceThumbnail({ scientificName }: { scientificName: string }) {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -81,6 +82,7 @@ function OccurrenceThumbnail({ scientificName }: { scientificName: string }) {
  * Specialised parts (map, details) are separate components; services/hooks are where the APIs plug in.
  */
 export default function ExplorerPage() {
+  const { user, logout } = useAuth();
   const { filters, setSearch, setCountry, setStateProvince, setStatuses, clear } = useExplorerFilters();
   const { species, loading: pageLoading, error: pageError, retry } = useSpecies(filters);
 
@@ -178,7 +180,7 @@ export default function ExplorerPage() {
     <AppShell
       sidebarOpen={filtersOpen}
       onSidebarOpenChange={setFiltersOpen}
-      topBar={<TopBar appName="Species Explorer" navItems={[{ to: "/", label: "Explorer" }]} />}
+      topBar={<TopBar appName="Species Explorer" navItems={[{ to: "/", label: "Explorer" }]} userName={user ?? undefined} onLogout={logout} />}
       sidebar={
         <>
           <SidebarSection>
