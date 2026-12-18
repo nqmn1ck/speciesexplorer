@@ -203,4 +203,6 @@ Replace your_api_key_here with your actual API key
 - The availability and completeness of species information depend on the data provided by the external services, also known as our API dependencies.
 
 ## User Story Board
-https://docs.google.com/spreadsheets/d/1wgSpGpHDGoCHL-YqAKsBBw89YSZYaIFwJGSlcoeby_k/edit?usp=sharing
+Staged user stories: https://docs.google.com/spreadsheets/d/1wgSpGpHDGoCHL-YqAKsBBw89YSZYaIFwJGSlcoeby_k/edit?usp=sharing
+
+New user stories: For any issues or feature requests you may come across, please submit to the github issues page to get it reviewed and added to our user story board.
