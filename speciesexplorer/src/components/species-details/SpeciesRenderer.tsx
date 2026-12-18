@@ -106,9 +106,17 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
             {species && (
                 <div className="w-full p-4">
-                    <h2 className="flex justify-start">Related Charities: </h2>
+                    <h2 className="flex justify-start">Related Charities (By Common Name): </h2>
                     <hr />
                     <CharityList searchTerm={species?.preferred_common_name ?? species?.name ?? "Endangered Animals"} />
+                </div>   
+            )}
+
+            {species && (
+                <div className="w-full p-4">
+                    <h2 className="flex justify-start">Related Charities (By Scientific Type): </h2>
+                    <hr />
+                    <CharityList searchTerm={species?.name ?? species?.preferred_common_name ?? "Endangered Animals"} />
                 </div>   
             )}
 
