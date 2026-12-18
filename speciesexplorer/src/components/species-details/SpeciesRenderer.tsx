@@ -90,7 +90,7 @@ function SpeciesProfile({ scientificName }: SpeciesProfileProps) {
 
             {species && (
                 <div className="w-full p-4">
-                    <img src={species.default_photo?.medium_url ?? noImageAvailable} className="rounded-lg w-full object-cover"></img>
+                    <img src={species.default_photo?.medium_url ?? noImageAvailable} className="rounded-lg w-full !sm:w-3/4 md:w-1/2 object-cover"></img>
                     <p className="text-sm">{species.default_photo?.attribution}</p>
                     <h1 className="flex justify-start pt-2">{species.preferred_common_name ?? "Common name unavailable"}</h1>
                     <h2 className="flex justify-start !text-gray-500 ">{species.name ?? "Scientific name unavailable"}</h2>
