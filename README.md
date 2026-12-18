@@ -1,6 +1,6 @@
 # Endangered Species Explorer
 
-Welcome to Endangered Species Explorer! The purpose of this web application is to provide an fun, educational, and interact-able way to find endangered species in your hometown or across the globe, and provide details, photos, and charity organizations for that species.
+Welcome to Endangered Species Explorer! The purpose of this web application is to provide a fun, educational, and interact-able way to find endangered species in your hometown or across the globe, and provide details, photos, and charity organizations for that species.
 
 ## Interface
 <img width="2880" height="1620" alt="image" src="https://github.com/user-attachments/assets/4d475fc1-9dbc-46b0-89e9-accc15d7a8ff" />
