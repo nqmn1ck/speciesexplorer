@@ -1,6 +1,11 @@
 # Endangered Species Explorer
 
-The purpose of this web application is to provide the user with a way to search for endangered species and provide details on a selected endangered species. When viewing details on a specific species, the user will also be provided a list of relevant charities (if available) and if they would like to support any individual cause.
+Welcome to Endangered Species Explorer! The purpose of this web application is to provide an fun, educational, and interact-able way to find endangered species in your hometown or across the globe, and provide details, photos, and charity organizations for that species.
+
+## Interface
+<img width="2880" height="1620" alt="image" src="https://github.com/user-attachments/assets/4d475fc1-9dbc-46b0-89e9-accc15d7a8ff" />
+
+
 
 ## Features
 
@@ -196,3 +201,6 @@ Replace your_api_key_here with your actual API key
 - The application depends on external APIs to retrieve species and charity information. If an API is unavailable or experiences issues, some information may not load.
 - For occurrence data, the GBIF may return duplicate observations or multiple records associated with the same species. Results may require additional filtering or grouping.
 - The availability and completeness of species information depend on the data provided by the external services, also known as our API dependencies.
+
+## User Story Board
+https://docs.google.com/spreadsheets/d/1wgSpGpHDGoCHL-YqAKsBBw89YSZYaIFwJGSlcoeby_k/edit?usp=sharing
