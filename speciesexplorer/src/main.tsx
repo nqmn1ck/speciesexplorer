@@ -5,13 +5,17 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import { AppThemeProvider } from "./theme/AppThemeProvider";
 import App from "./App";
+import { AuthProvider } from "./auth/AuthContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppThemeProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AuthProvider>
     </AppThemeProvider>
   </StrictMode>
 );
+  
